@@ -85,7 +85,7 @@ __unused int fd = open(argv[0], O_RDONLY);
 
 在对符号进行重绑定之后，所有调用 `open` 函数的地方实际上都会执行 `new_open` 的实现，也就完成了对 `open` 的修改。
 
-![fishhook-result](images/fishhook-result.png)
+![image](https://github.com/shenchunxing/better-ios-developer/assets/13939220/9eec40ef-e60c-4b61-93a8-50b50018bfa8)
 
 程序运行之后打印了 `Calling real open('/Users/apple/Library/Developer/Xcode/DerivedData/Demo-cdnoozusghmqtubdnbzedzdwaagp/Build/Products/Debug/Demo', 0)` 说明我们的对 `open` 函数的修改达到了预期的效果。
 
@@ -166,7 +166,7 @@ int main(int argc, const char * argv[]) {
 
 使用 `nm` 打印出的另一个符号 `dyld_stub_binder` 对应另一个同名函数。`dyld_stub_binder` 会在目标符号（例如 `printf`）被调用时，将其链接到指定的动态链接库 `libSystem`，再执行 `printf` 的实现（`printf` 符号位于 `__DATA` 端中的 lazy 符号表中）：
 
-![fishhook-symbo](images/fishhook-symbol.png)
+![image](https://github.com/shenchunxing/better-ios-developer/assets/13939220/307f9456-0358-478b-842b-866006937a9e)
 
 每一个镜像中的 `__DATA` 端都包含两个与动态链接有关的表，其中一个是 `__nl_symbol_ptr`，另一个是 `__la_symbol_ptr`：
 
@@ -179,7 +179,7 @@ int main(int argc, const char * argv[]) {
 
 地址 `0x0000000100000f9c` 就是 `printf` 函数打印字符串实现的位置：
 
-![fishbook-printf](images/fishbook-printf.png)
+![image](https://github.com/shenchunxing/better-ios-developer/assets/13939220/89c2718e-cc37-4294-bea9-54d8506b571f)
 
 在上述代码调用 `printf` 时，由于符号是没有被加载的，就会通过 `dyld_stub_binder` 动态绑定符号。
 
@@ -189,7 +189,7 @@ int main(int argc, const char * argv[]) {
 
 每一个 Mach-O 文件都会被分为不同的 Segments，比如 `__TEXT`, `__DATA`, `__LINKEDIT`：
 
-![fishhook-mach-o](images/fishhook-mach-o.png)
+![image](https://github.com/shenchunxing/better-ios-developer/assets/13939220/809c3916-f52b-4949-9d0f-47035d70cbe2)
 
 这也就是 Mach-O 中的 `segment_command`（32 位与 64 位不同）：
 
@@ -239,13 +239,11 @@ struct section_64 { /* for 64-bit architectures */
 dyld 通过更新 Mach-O 二进制文件 `__DATA` 段中的一些指针来绑定 lazy 和 non-lazy 的符号；而 fishhook 先确定某一个符号在 `__DATA` 段中的位置，然后**保存原符号对应的函数指针，并使用新的函数指针覆盖原有符号的函数指针**，实现重绑定。
 
 整个过程可以用这么一张图来表示：
-
-![fishhook-before-afte](images/fishhook-before-after.png)
-
+![image](https://github.com/shenchunxing/better-ios-developer/assets/13939220/53d5aec7-a2a0-47cb-9e82-5f0711e42b1b)
 
 原理看起来还是很简单的，其中最复杂的部分就是从二进制文件中寻找某个符号的位置，在 fishhook 的 README 中，有这样一张图：
 
-![fishhook-imp](images/fishhook-imp.png)
+![image](https://github.com/shenchunxing/better-ios-developer/assets/13939220/5359a711-49a7-4528-887e-69d5e570978d)
 
 这张图初看很复杂，不过它演示的是寻找符号的过程，我们根据这张图来分析一下这个过程：
 
@@ -501,11 +499,11 @@ int main(int argc, const char * argv[]) {
 
 这里的函数实现非常的简单，相信也不需要笔者过多解释了，我们直接运行这份代码：
 
-![fishhook-hello](images/fishhook-hello.png)
+![image](https://github.com/shenchunxing/better-ios-developer/assets/13939220/e53a1367-c352-478c-aad0-139405a4d8cf)
 
 代码中只打印了 `hello`，说明 fishhook 对这种手写的函数是没有作用的，如果在下面这里打一个断点：
 
-![fishhook-hello-breakpoint](images/fishhook-hello-breakpoint.png)
+![image](https://github.com/shenchunxing/better-ios-developer/assets/13939220/f2667400-9f17-4cfd-ba46-f47f65a5d2a9)
 
 代码并不会进这里，因为 `hello` 这个函数是包含在当前镜像的，它只是从当前镜像的其它代码地址跳转到了当前函数实现，只是一个普通的跳转;这与我们调用外部库时有很大的不同，当调用外部库时，我们需要 dyld 解决函数地址的问题，但是函数在当前镜像中却并不需要 [issue #25](https://github.com/facebook/fishhook/issues/25)。
 
