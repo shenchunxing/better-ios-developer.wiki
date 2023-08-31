@@ -437,7 +437,8 @@ cacheMetadata（YTKCacheMetadata） 是当前reqeust类用来保存缓存元数�
     [self requestCompleteFilter];
 
     ....
-}```
+}
+```
 
 5.1：`requestCompletePreprocessor`方法:
 
