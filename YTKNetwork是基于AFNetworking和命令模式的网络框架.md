@@ -499,7 +499,8 @@ cacheMetadata（YTKCacheMetadata） 是当前reqeust类用来保存缓存元数�
 ```
 //YTKBaseRequest.m
 - (void)requestCompleteFilter {
-}```
+}
+```
 
 到这里，回调之前的处理都结束了，下面来看一下在缓存可用的情况下的回调：
 
@@ -522,7 +523,8 @@ cacheMetadata（YTKCacheMetadata） 是当前reqeust类用来保存缓存元数�
         
     //7. 把成功和失败的block都设置为nil，避免循环引用
     [strongSelf clearCompletionBlock];
-}```
+}
+```
 
 我们可以看到 ，这里面同时存在两种回调：代理的回调和block的回调。先执行的是代理的回调，然后执行的是block的回调。而且在回调结束之后，YTKNetwork会帮助我们清空回调的block：
 
@@ -809,7 +811,8 @@ cacheMetadata（YTKCacheMetadata） 是当前reqeust类用来保存缓存元数�
             //PATCH请求
             return [self dataTaskWithHTTPMethod:@"PATCH" requestSerializer:requestSerializer URLString:url parameters:param error:error];
     }
-}```
+}
+```
 
 从这个方法最后的switch语句可以看出，这个方法的作用是返回当前request的NSURLSessionTask的实例。而且最终生成NSURLSessionTask实例的方法都是通过`dataTaskWithHTTPMethod:requestSerializer:URLString:parameters:error:`这个私有方法来实现的。在讲解这个关键的私有方法之前，先来逐步讲解一下这个私有方法需要的每个参数的获取方法：
 
@@ -818,15 +821,12 @@ cacheMetadata（YTKCacheMetadata） 是当前reqeust类用来保存缓存元数�
 ```
 //YTKNetworkAgent.m
 - (NSURLSessionTask *)sessionTaskForRequest:(YTKBaseRequest *)request error:(NSError * _Nullable __autoreleasing *)error {
-
   ...
   YTKRequestMethod method = [request requestMethod];
   ...
-
 }
 
 ```
-
 `requestMethod`方法最初在YTKBaseRequest里面已经实现了，默认返回了YTKRequestMethodGET。
 
 它的枚举类型在YTKBaseRequest.h里面定义：
@@ -865,7 +865,9 @@ typedef NS_ENUM(NSInteger, YTKRequestMethod) {
   NSString *url = [self buildRequestUrl:request];
   ...
 
-}//返回当前请求url
+}
+
+//返回当前请求url
 - (NSString *)buildRequestUrl:(YTKBaseRequest *)request {
    
     NSParameterAssert(request != nil);
@@ -918,17 +920,15 @@ typedef NS_ENUM(NSInteger, YTKRequestMethod) {
 ```
 //YTKNetworkAgent.m
 - (NSURLSessionTask *)sessionTaskForRequest:(YTKBaseRequest *)request error:(NSError * _Nullable __autoreleasing *)error {
-
    ...
       //获取用户提供的请求参数
     id param = request.requestArgument;
 
     //获取用户提供的构造请求体的block（默认是没有的）
     AFConstructingBlock constructingBlock = [request constructingBodyBlock];
-
    ...
-
-}```
+}
+```
 
 在这里，requestArgument是一个get方法，需要用户自己定义请求体，例如在RegisterAPI里面就定义了两个请求参数：
 
@@ -948,15 +948,13 @@ typedef NS_ENUM(NSInteger, YTKRequestMethod) {
 ```
 //YTKNetworkAgent.m
 - (NSURLSessionTask *)sessionTaskForRequest:(YTKBaseRequest *)request error:(NSError * _Nullable __autoreleasing *)error {
-
    ...
-   
    //4. 获得request serializer
    AFHTTPRequestSerializer *requestSerializer = [self requestSerializerForRequest:request];
-
    ...
+}
 
-}- (AFHTTPRequestSerializer *)requestSerializerForRequest:(YTKBaseRequest *)request {
+- (AFHTTPRequestSerializer *)requestSerializerForRequest:(YTKBaseRequest *)request {
     
     AFHTTPRequestSerializer *requestSerializer = nil;
     
@@ -1043,21 +1041,15 @@ OK，现在我们已经知道了NSURLSessionDataTask实例是如何获取的，�
 ```
 //YTKNetworkAgent.m
 - (void)addRequest:(YTKBaseRequest *)request {
-
    ...
-   
   //序列化失败
     if (requestSerializationError) {
         //请求失败的处理
         [self requestDidFailWithRequest:request error:requestSerializationError];
         return;
     }
-
    ...
-
 }
-   
-
 ```
 
 requestDidFailWithRequest:方法专门处理请求失败的情况，因为它被包含在统一处理请求回调的方法中，所以在稍后会在讲解统一处理请求回调的方法的时候再详细讲解这个方法。
@@ -1091,8 +1083,6 @@ requestDidFailWithRequest:方法专门处理请求失败的情况，因为它被
    ...
 
 }
-   
-
 ```
 
 requestPriority是YTKBaseRequest的一个枚举属性，它的枚举在YTKBaseRequest.h里面被定义：
@@ -1115,18 +1105,15 @@ typedef NS_ENUM(NSInteger, YTKRequestPriority) {
 ```
 //YTKNetworkAgent.m
 - (void)addRequest:(YTKBaseRequest *)request {
-
-   ...
-
    ...
    
   //将request实例放入保存请求的字典中，taskIdentifier为key，request为值
   [self addRequestToRecord:request];
 
    ...
+}
 
-}- (void)addRequestToRecord:(YTKBaseRequest *)request {
-    
+- (void)addRequestToRecord:(YTKBaseRequest *)request {
     //加锁
     Lock();
     _requestsRecord[@(request.requestTask.taskIdentifier)] = request;
@@ -1154,7 +1141,8 @@ typedef NS_ENUM(NSInteger, YTKRequestPriority) {
 
    ...
 
-}```
+}
+```
 
 到现在为止，我们了解了YTKNetwork里面，一个请求开始之前做的事情：查找可用缓存，生成NSURLSessionTask实例，获取url，requestSerializer，将request放到YTKNetworkAgent的一个字典里等等（详细流程会在稍后给出）。
 
@@ -1177,7 +1165,7 @@ typedef NS_ENUM(NSInteger, YTKRequestPriority) {
         return;
     }
 
-    。。。
+    ...
 
     //2. 获取request对应的response
     request.responseObject = responseObject;
@@ -1638,7 +1626,8 @@ typedef NS_ENUM(NSInteger, YTKRequestPriority) {
         //告诉Accessories请求已经停止了
         [request toggleAccessoriesDidStopCallBack];
     });
-}```
+}
+```
 
 在这个方法里，首先判断了当前任务是否为下载任务，如果是，则储存当前已经下载好的data到`resumableDownloadPath`里面。而如果下载任务失败，则将其对应的在本地保存的路径上的文件清空。
 
@@ -2094,7 +2083,8 @@ YTKReques子类失败的回调：
         }
         [self toggleAccessoriesDidStopCallBack];
     }
-}```
+}
+```
 
 我们可以看到，在某个request回调成功以后，会根据当前请求的index（_nextRequestIndex-1）来获取其对应的block并调用。接着，再调用`startNextRequest`方法来判断当前的YTKChainRequest的请求队列里面是否还有其他的请求了：
 
